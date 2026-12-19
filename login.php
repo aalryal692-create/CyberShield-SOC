@@ -1,0 +1,7 @@
+<?php
+require_once 'config/database.php'; require_once 'config/app.php'; require_once 'includes/functions.php';
+$pageTitle='تسجيل الدخول'; $error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$email=trim($_POST['email']??'');$password=$_POST['password']??'';$q=$pdo->prepare('SELECT * FROM users WHERE email=?');$q->execute([$email]);$u=$q->fetch();if($u && password_verify($password,$u['password_hash'])){session_regenerate_id(true);$_SESSION['user_id']=(int)$u['id'];$_SESSION['user_name']=$u['name'];$_SESSION['user_email']=$u['email'];$_SESSION['user_role']=$u['role'];header('Location: index.php');exit;}else $error='البريد الإلكتروني أو كلمة المرور غير صحيحة.';}
+require 'includes/header.php'; ?>
+<div class="auth-wrap"><div class="auth-card"><div class="auth-logo">CS</div><div class="eyebrow">SECURE ACCESS</div><h1>مرحبًا بعودتك</h1><p>سجّل الدخول إلى لوحة CyberShield SOC.</p><?php if($error): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label>البريد الإلكتروني<input type="email" name="email" required></label><label>كلمة المرور<input type="password" name="password" required></label><button class="btn btn-primary full-width">تسجيل الدخول</button></form><div class="auth-bottom">ليس لديك حساب؟ <a href="register.php">إنشاء حساب</a></div></div></div>
+<?php require 'includes/footer.php'; ?>
